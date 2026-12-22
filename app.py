@@ -24,6 +24,10 @@ urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 app = Flask(__name__)
 
+# AES-128 credentials used by the game client
+AES_KEY = b'4>!?DMF*4U+:T$.4'
+AES_IV = b'tru1*eN!tIC.b}j~'
+
 # --- Load API Keys from JSON ---
 API_KEYS_DATA = {} # Stores {key: max_requests}
 
@@ -159,9 +163,7 @@ def validate_api_key(api_key):
 def encrypt_message(plaintext):
     try:
         # Ensure key and iv are bytes
-        key = b'Yg&tc%DEuh6%Zc^8' # 16 bytes for AES-128
-        iv = b'6oyZDr22E3ychjM%'  # 16 bytes for CBC
-        cipher = AES.new(key, AES.MODE_CBC, iv)
+        cipher = AES.new(AES_KEY, AES.MODE_CBC, AES_IV)
         # Ensure plaintext is bytes before padding
         if isinstance(plaintext, str):
             plaintext = plaintext.encode('utf-8')
@@ -201,8 +203,8 @@ async def send_request(encrypted_uid_hex, token, url):
             #'Expect': "100-continue", # Often not needed, can remove if causes issues
             'X-Unity-Version': "2018.4.12f1",
             'X-GA': "v1 1",
-            'X-GA-SV': "1793637385",
-            'ReleaseVersion': "OB55"
+            'X-GA-SV': "1797606920",
+            'ReleaseVersion': "OB56"
         }
         # Use a single session potentially for connection pooling if performance is critical
         # async with aiohttp.ClientSession(headers=headers) as session:
@@ -361,8 +363,8 @@ def make_request(encrypted_uid_hex, server_name, token):
             #'Expect': "100-continue",
             'X-Unity-Version': "2018.4.12f1",
             'X-GA': "v1 1",
-            'X-GA-SV': "1793637385",
-            'ReleaseVersion': "OB55"
+            'X-GA-SV': "1797606920",
+            'ReleaseVersion': "OB56"
         }
 
         # Disable SSL verification for requests, use with caution. Added timeout.
